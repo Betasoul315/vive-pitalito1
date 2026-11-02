@@ -6,6 +6,8 @@
     lang=next; localStorage.setItem('vive-lang',lang); document.documentElement.lang=lang;
     $$('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(siteContent[lang][key]!==undefined)el.textContent=siteContent[lang][key]});
     $$('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(siteContent[lang][key]!==undefined)el.placeholder=siteContent[lang][key]});
+    $$('[data-i18n-aria-label]').forEach(el=>{const key=el.dataset.i18nAriaLabel;if(siteContent[lang][key]!==undefined)el.setAttribute('aria-label',siteContent[lang][key])});
+    if(typeof renderMapExperiences==='function')renderMapExperiences(lang);
     $$('.lang button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang)); renderDynamic(); initHomeFilters();
   }
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
