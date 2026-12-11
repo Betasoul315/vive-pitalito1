@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mapa | Vive Pitalito</title>
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head>
+<link rel="stylesheet" href="css/style.css"></head>
 <body >
 <div class="topbar"><div class="container"><span data-i18n="courseLabel">UNAD • Aplicaciones Multimedia</span><span>2026</span></div></div>
 
@@ -43,5 +43,5 @@
       <div><strong>Vive Pitalito</strong><div class="small" data-i18n="footer">Proyecto académico • Aplicaciones Multimedia • UNAD • 2026</div></div>
       <div class="small">HTML5 • CSS3 • JavaScript</div>
     </div></footer>
-<script src="js/data.js"></script><script src="js/app.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="js/map.js"></script><script>function renderMapExperiences(lang){const box=document.getElementById("map-experiences");if(!box)return;const pages={nature:"miradores.html",coffee:"cafe.html",culture:"artesanias.html",events:"eventos.html"};const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const all=[];experiences.forEach(g=>g.names.forEach(n=>all.push({...n,section:g.section,image:g.image})));box.innerHTML=all.map(n=>`<article class="card reveal"><div class="card-body"><span class="pill">${siteContent[lang][n.section]||n.section}</span><h3>${n.name}</h3><p>${n["description_"+lang]||siteContent[lang].preliminary}</p><div class="card-actions"><a class="btn secondary" href="${pages[n.section]}#${slug(n.name)}">${siteContent[lang].seeMore||"View details"}</a><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${n.maps_url}">Google Maps</a></div></div></article>`).join("");}document.addEventListener("DOMContentLoaded",()=>renderMapExperiences(localStorage.getItem("vive-lang")||"es"));</script>
+<script src="js/data.js"></script><script src="js/app.js"></script>
 </body></html>

@@ -1,61 +1,35 @@
 (function(){
-  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-  let lang=localStorage.getItem('vive-lang')||'es';
-
-  function setLang(next){
-    lang=next; localStorage.setItem('vive-lang',lang); document.documentElement.lang=lang;
-    $$('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(siteContent[lang][key]!==undefined)el.textContent=siteContent[lang][key]});
-    $$('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(siteContent[lang][key]!==undefined)el.placeholder=siteContent[lang][key]});
-    $$('[data-i18n-aria-label]').forEach(el=>{const key=el.dataset.i18nAriaLabel;if(siteContent[lang][key]!==undefined)el.setAttribute('aria-label',siteContent[lang][key])});
-    if(typeof renderMapExperiences==='function')renderMapExperiences(lang);
-    $$('.lang button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang)); renderDynamic(); initHomeFilters();
-  }
-  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-  function sectionLabel(section){return siteContent[lang][section]||section}
-  function preliminaryText(){return siteContent[lang].preliminary}
-  function normalizeItem(item){return typeof item==='string'?{name:item}:item}
-  function imageFor(item){return photoLibrary[item.image||'panorama']||photoLibrary.panorama}
-  const categoryPages={nature:'miradores.html',coffee:'cafe.html',culture:'artesanias.html',events:'eventos.html'};
-  function slug(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
-  function card(raw){
-    const item=normalizeItem(raw);
-    const img=imageFor(item), title=esc(item.name), sec=sectionLabel(item.section), search=encodeURIComponent((item.address?item.name+', '+item.address:item.name+', Pitalito, Huila, Colombia'));
-    const desc=item['description_'+lang] || preliminaryText();
-    const badge=item.verified?`<span class="verified">✓ ${lang==='es'?'Investigado':'Researched'}</span>`:'';
-    const address=item.address?`<div class="meta-line">⌖ ${esc(item.address)}</div>`:'';
-    const detail=item.location_detail?`<div class="meta-line detail">${esc(item.location_detail)}</div>`:'';
-    const source=item.source?`<small class="source-note">${lang==='es'?'Fuente':'Source'}: ${item.source_url?`<a href="${esc(item.source_url)}" target="_blank" rel="noopener noreferrer">${esc(item.source)}</a>`:esc(item.source)}</small>`:'';
-    const page=categoryPages[item.section]||'index.html';
-    const anchor=slug(item.name);
-    const fichaLabel=lang==='es'?'Ver ficha':'View details';
-    return `<article class="card reveal" id="${anchor}" data-name="${title.toLowerCase()}" data-section="${esc(item.section)}">
-      <div class="visual"><img loading="lazy" src="${img.url}" alt="${title} — Pitalito, Huila" referrerpolicy="no-referrer"><span class="photo-credit">${esc(img.credit)}</span>${badge}</div>
-      <div class="card-body"><span class="pill">${esc(sec)}</span><h3>${title}</h3><p>${esc(desc)}</p>${address}${detail}${source}
-      <div class="card-actions"><a class="btn secondary" href="${page}#${anchor}">${fichaLabel}</a><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${item.maps_url || `https://www.google.com/maps/search/?api=1&query=${search}`}">${siteContent[lang].openMaps}</a></div></div>
-    </article>`;
-  }
-  function renderDynamic(){
-    const grid=$('#experience-grid');
-    if(grid){
-      const sub=document.body.dataset.sub, found=experiences.find(x=>x.sub===sub);
-      if(found){grid.innerHTML=found.names.map(name=>card(Object.assign({}, normalizeItem(name), {section:found.section,image:found.image}))).join('');const titles=subTitles[sub];$('#page-title').textContent=titles[lang==='es'?0:1];observeReveal();focusExperience()}
-    }
-    const featured=$('#featured-grid');
-    if(featured){const all=[];experiences.forEach(x=>x.names.forEach(n=>all.push(Object.assign({}, normalizeItem(n), {section:x.section,image:x.image}))));featured.innerHTML=all.slice(0,6).map(card).join('');observeReveal()}
-  }
-  function focusExperience(){
-    const id=location.hash.slice(1);
-    if(id){setTimeout(()=>{const el=document.getElementById(id);if(el){el.classList.add('focus-card');el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.classList.remove('focus-card'),1800)}},250)}
-  }
-  function initHomeFilters(){
-    const search=$('#experience-search'), grid=$('#featured-grid'); if(!search||!grid)return;
-    const buttons=$$('.filter');
-    const apply=()=>{const q=search.value.toLowerCase().trim(),active=$('.filter.active')?.dataset.filter||'all';$$('.card',grid).forEach(c=>{const matchName=c.dataset.name.includes(q),matchSec=active==='all'||c.dataset.section===active;c.style.display=matchName&&matchSec?'':'none'})};
-    if(!search.dataset.bound){search.addEventListener('input',apply);buttons.forEach(b=>b.addEventListener('click',()=>{buttons.forEach(x=>x.classList.remove('active'));b.classList.add('active');apply()}));search.dataset.bound='1'}
-    apply();
-  }
-  function observeReveal(){const els=$$('.reveal');if(!('IntersectionObserver'in window)){els.forEach(e=>e.classList.add('visible'));return}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});els.forEach(e=>{if(!e.classList.contains('visible'))io.observe(e)})}
-  $$('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
-  const toggle=$('#mobile-toggle'),menu=$('#menu');if(toggle)toggle.addEventListener('click',()=>menu.classList.toggle('open'));
-  setLang(lang); observeReveal();
+ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+ let lang=localStorage.getItem('vive-lang')==='en'?'en':'es';
+ const t=(es,en)=>lang==='es'?es:en;
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const all=experiences.flatMap(g=>g.names.map(n=>({...((typeof n==='string')?{name:n}:n),section:g.section,sub:g.sub})));
+ const maps=n=>n.maps_url||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(n.name+', Pitalito, Huila');
+ const desc=n=>n['description_'+lang]||siteContent[lang].preliminary;
+ const sub=n=>subTitles[n.sub][lang==='es'?0:1];
+ const advice={nature:['Confirma el acceso y el clima antes de salir. Lleva agua y respeta el entorno.','Check access and weather before leaving. Bring water and respect the environment.'],coffee:['Consulta disponibilidad y horarios directamente con el establecimiento.','Check availability and opening hours directly with the business.'],culture:['Consulta la programación y las condiciones de visita con la organización.','Check programming and visiting conditions with the organization.'],events:['Confirma fecha, sede y condiciones de ingreso con el organizador.','Confirm dates, venue and entry conditions with the organizer.']};
+ const photo=n=>`<div class="photo-placeholder" role="img" aria-label="${esc(t('Fotografía no disponible','Photo unavailable'))}"><span aria-hidden="true">${({nature:'◇',coffee:'☕',culture:'✦',events:'◈'})[n.section]}</span><strong>${esc(n.name)}</strong><small>${t('Fotografía no disponible','Photo unavailable')}</small></div>`;
+ const source=n=>n.source_url?`<p class="source-note"><a href="${esc(n.source_url)}" target="_blank" rel="noopener noreferrer">${t('Consultar fuente original','Consult original source')}</a></p>`:'';
+ function card(n){return `<article class="card" id="${slug(n.name)}" data-id="${slug(n.name)}"><div class="visual">${photo(n)}</div><div class="card-body"><span class="pill">${esc(sub(n))}</span><h3>${esc(n.name)}</h3><p>${esc(desc(n))}</p><div class="meta-line">${esc(n.address||t('Ubicación pendiente','Location pending'))}</div><div class="card-actions"><button type="button" class="btn primary" data-detail="${slug(n.name)}">${t('Ver experiencia','View experience')}</button></div></div></article>`}
+ const dialog=document.createElement('dialog');dialog.className='experience-dialog';dialog.setAttribute('aria-labelledby','detail-title');document.body.append(dialog);
+ let opener=null, current=null;
+ function mapMarkup(){return `<p class="map-status">${t('Mapa general de Pitalito. Coordenadas exactas pendientes de verificación; no se muestra un marcador del atractivo.','General map of Pitalito. Exact coordinates awaiting verification; no attraction marker is shown.')}</p><button class="btn secondary" type="button" data-load-map>${t('Cargar mapa interactivo','Load interactive map')}</button><div class="map-slot"></div><p class="source-note"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>`}
+ function loadMap(button){const slot=button.nextElementSibling;slot.innerHTML=`<iframe class="embedded-map" title="${t('Mapa general de Pitalito','General map of Pitalito')}" src="https://www.openstreetmap.org/export/embed.html?bbox=-76.10%2C1.81%2C-76.00%2C1.90&amp;layer=mapnik" loading="lazy"></iframe>`;button.hidden=true;}
+ function detail(n){current=n;dialog.innerHTML=`<div class="dialog-head"><span class="pill">${esc(siteContent[lang][n.section])}</span><button class="close-detail" autofocus aria-label="${t('Cerrar ficha','Close details')}" type="button">×</button></div><h2 id="detail-title">${esc(n.name)}</h2>${photo(n)}<h3>${t('Acerca de la experiencia','About the experience')}</h3><p>${esc(desc(n))}</p>${source(n)}<h3>${t('Ubicación y acceso','Location and access')}</h3><p>${esc(n.address||t('Pendiente de verificación','Pending verification'))}</p>${n.location_detail?`<p>${esc(n.location_detail)}</p>`:''}<h3>${t('Recomendaciones para visitantes','Visitor recommendations')}</h3><p>${esc(advice[n.section][lang==='es'?0:1])}</p>${mapMarkup()}<a class="btn primary" href="${esc(maps(n))}" target="_blank" rel="noopener noreferrer">${t('Cómo llegar · consultar Google Maps','Directions · check Google Maps')}</a>`;if(!dialog.open)dialog.showModal();document.body.classList.add('dialog-open');}
+ dialog.addEventListener('click',e=>{if(e.target===dialog||e.target.closest('.close-detail'))dialog.close();});
+ dialog.addEventListener('close',()=>{dialog.innerHTML='';document.body.classList.remove('dialog-open');current=null;opener?.focus();});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-detail]');if(b){opener=b;detail(all.find(n=>slug(n.name)===b.dataset.detail));}const m=e.target.closest('[data-load-map]');if(m)loadMap(m);});
+ const grid=$('#featured-grid')||$('#experience-grid')||$('#map-experiences');
+ const search=$('#experience-search');
+ let clear, count;
+ if(search){clear=document.createElement('button');clear.type='button';clear.className='btn secondary clear-search';search.parentElement.append(clear);const go=document.createElement('button');go.type='button';go.className='btn primary search-go';search.parentElement.append(go);go.addEventListener('click',()=>document.getElementById('resultados')?.scrollIntoView({block:'start'}));search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go.click()}});go.textContent=t('Ver resultados','View results');count=document.createElement('p');count.className='result-count';count.setAttribute('role','status');search.closest('.search-panel').after(count);search.addEventListener('input',render);clear.addEventListener('click',()=>{search.value='';render();search.focus()});}
+ function render(){if(!grid)return;const q=norm(search?.value).trim().split(/\s+/).filter(Boolean),active=$('.filter.active')?.dataset.filter||'all';const items=all.filter(n=>(!document.body.dataset.sub||n.sub===document.body.dataset.sub)&&(active==='all'||active===n.section)&&q.every(w=>norm([n.name,n.address,n.location_detail,n.description_es,n.description_en,siteContent.es[n.section],siteContent.en[n.section],...subTitles[n.sub]].join(' ')).includes(w)));grid.innerHTML=items.map(card).join('')||`<p class="empty-state">${t('No se encontraron experiencias. Prueba otra búsqueda.','No experiences found. Try another search.')}</p>`;if(count)count.textContent=`${items.length} ${t('resultados','results')}`;if(clear){clear.textContent=t('Limpiar','Clear');$('.search-go').textContent=t('Ver resultados','View results');clear.disabled=!search.value;search.setAttribute('aria-label',siteContent[lang].searchAria);}$$('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))));}
+ $$('.filter').forEach(b=>b.addEventListener('click',()=>{$$('.filter').forEach(x=>x.classList.toggle('active',x===b));render()}));
+ const toggle=$('#mobile-toggle'),menu=$('#menu');function closeMenu(){menu?.classList.remove('open');toggle?.setAttribute('aria-expanded','false');}if(toggle){toggle.setAttribute('aria-controls','menu');closeMenu();toggle.addEventListener('click',()=>{const open=menu.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});menu.addEventListener('click',e=>{if(e.target.closest('a,button'))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){closeMenu();toggle.focus()}});}
+ const top=document.createElement('button');top.type='button';top.className='back-top';top.textContent='↑';top.hidden=true;document.body.append(top);const syncTop=()=>top.hidden=scrollY<450;window.addEventListener('scroll',syncTop,{passive:true});top.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));syncTop();
+ function setLang(next){lang=next;localStorage.setItem('vive-lang',lang);document.documentElement.lang=lang;$$('[data-i18n]').forEach(el=>{const v=siteContent[lang][el.dataset.i18n];if(v!==undefined)el.textContent=v});$$('[data-i18n-placeholder]').forEach(el=>{el.placeholder=siteContent[lang][el.dataset.i18nPlaceholder]});$$('[data-i18n-aria-label]').forEach(el=>el.setAttribute('aria-label',siteContent[lang][el.dataset.i18nAriaLabel]));$$('.lang button').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});if($('#page-title')&&document.body.dataset.sub)$('#page-title').textContent=subTitles[document.body.dataset.sub][lang==='es'?0:1];top.setAttribute('aria-label',t('Regresar al inicio','Back to top'));top.title=top.getAttribute('aria-label');if($('#map'))$('#map').innerHTML=mapMarkup();render();if(current)detail(current);}
+ $$('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));setLang(lang);
+ $$('.reveal').forEach(e=>e.classList.add('visible'));if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView({block:'center'});}
 })();

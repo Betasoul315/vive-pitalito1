@@ -1,0 +1,5 @@
+PASS: node --check js/app.js
+PASS: node --check js/data.js
+BLOQUEADA: Playwright/Chromium, navegación HTTP local y file:// rechazadas con ERR_BLOCKED_BY_ADMINISTRATOR.
+BLOQUEADA: DNS externo (unpkg.com); mapas, imágenes, fuentes y enlaces externos no verificados.
+No se ejecutaron pruebas de interacción, resoluciones, accesibilidad ni Lighthouse. No se generaron capturas.
